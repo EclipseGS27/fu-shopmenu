@@ -1,6 +1,7 @@
 import { MODULE_ID, SOCKET, esc, level, num, partyCharacters } from './util.mjs';
 import { DEFAULTS, SHOP_KINDS, config } from './merchant.mjs';
 import { rareCeiling, restock } from './generate.mjs';
+import { randomShopDialog } from './random.mjs';
 
 const { ApplicationV2 } = foundry.applications.api;
 
@@ -12,7 +13,7 @@ export class ShopSetup extends ApplicationV2 {
 		window: { title: 'Shop setup', icon: 'fa-solid fa-gear', resizable: true },
 		position: { width: 560, height: 'auto' },
 		form: { handler: ShopSetup.#onSubmit, closeOnSubmit: false, submitOnChange: false },
-		actions: { restock: ShopSetup.#onRestock, partyLevel: ShopSetup.#onPartyLevel, openPlayers: ShopSetup.#onOpenPlayers, newVisit: ShopSetup.#onNewVisit },
+		actions: { randomize: ShopSetup.#onRandomize, restock: ShopSetup.#onRestock, partyLevel: ShopSetup.#onPartyLevel, openPlayers: ShopSetup.#onOpenPlayers, newVisit: ShopSetup.#onNewVisit },
 	};
 
 	constructor(merchant, options = {}) {
@@ -56,6 +57,7 @@ export class ShopSetup extends ApplicationV2 {
 			</fieldset>
 			<div class="foot">
 				<button type="button" data-action="restock"><i class="fa-solid fa-boxes-stacked"></i> Restock</button>
+				<button type="button" data-action="randomize" data-tooltip="Roll a kind of shop, greeting, prices and services for a settlement, then restock"><i class="fa-solid fa-dice"></i> Randomize</button>
 				<button type="button" data-action="newVisit" data-tooltip="Clear haggling and buy-backs without changing the stock"><i class="fa-solid fa-door-open"></i> New visit</button>
 				<button type="button" data-action="openPlayers"><i class="fa-solid fa-users"></i> Open for players</button>
 				<span class="sp"></span>
@@ -94,6 +96,11 @@ export class ShopSetup extends ApplicationV2 {
 		await this.merchant.setFlag(MODULE_ID, 'config', cfg);
 		await restock(this.merchant, { level: cfg.level, size: cfg.stockSize });
 		this.render();
+	}
+
+	static async #onRandomize() {
+		const r = await randomShopDialog(this.merchant);
+		if (r) this.render();
 	}
 
 	static async #onPartyLevel() {

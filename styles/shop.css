@@ -118,3 +118,8 @@
 .fush-setup select, .fush-setup input { color: var(--ink); background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line2); }
 
 .fush-chat p { margin: 0; }
+
+/* a window sized to its content still fits on the screen, and scrolls */
+.application.fush-setup { max-height: calc(100vh - 40px); }
+.fush-setup .window-content { overflow-y: auto; min-height: 0; }
+.fush-main .list { min-height: 0; }
