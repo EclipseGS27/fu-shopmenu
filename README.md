@@ -29,6 +29,9 @@ In Foundry: Add-on Modules → Install Module → paste this Manifest URL:
 ## Stock generation
 **Restock** takes every basic item the shop deals in from Project FU's Basic Equipment compendium, plus rare items from the Rare Equipment compendium priced up to **300 + level × 60** zenit (600 at level 5, 1500 at level 20, all of them by level 34). The **Party level** button fills in the party's average level. Kinds: General store, Weaponsmith, Armorer, Jeweler (accessories), Magic shop (accessories and arcane or elemental weapons), Alchemist (Inventory Points only) and Inn. Restocking replaces only what was generated before; items you added by hand stay.
 
+## Random shops (GM)
+**New random shop** in the Shops button, or **Randomize** in a merchant's Shop setup, rolls a whole shop for a settlement: hamlet or camp, village, town, city, or capital and trade hub. The settlement decides which kinds of shop are likely (a hamlet has a general store or an inn, a capital has smiths, jewelers and magic shops) and how many rare items it carries; the shop's kind (or the one you pick), name, greeting, haggling Difficulty, buy-back rate, inn price, Inventory Point service and the odd sale are rolled, then it restocks by the rules above at the level you give (the party's by default). A new random shop is a Project FU Stash with Merchant on, so everything else works the same. Settlement sizes and their odds are homebrew.
+
 ## Prices
 List price × the merchant's price rate (Project FU), then the shop's discount, the Merchant discount and the haggled deal. Every purchase and sale runs on the GM's client and the price is worked out again there, so a player's window can't set its own price. A merchant can also use **its own zenit** (setup option): it gets paid when it sells and can run out of money when it buys.
 

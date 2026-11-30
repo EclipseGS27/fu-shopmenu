@@ -4,22 +4,31 @@ import { onSocket } from './transactions.mjs';
 import { openShop, rerenderShops } from './shop-app.mjs';
 import { ShopSetup } from './setup.mjs';
 import { restock } from './generate.mjs';
+import { createRandomShop, randomShopDialog, rollShop } from './random.mjs';
 
 /** Merchants the players may visit right now */
 export const openMerchants = () => game.actors.filter((a) => isMerchant(a) && (game.user.isGM || config(a).open));
 
 async function pickShop() {
 	const list = openMerchants();
-	if (!list.length) return ui.notifications.info(game.user.isGM ? 'No merchants yet: make a Stash actor, tick Merchant on its sheet, then use Open shop.' : 'No shop is open right now.');
-	if (list.length === 1) return openShop(list[0]);
+	if (!list.length && !game.user.isGM) return ui.notifications.info('No shop is open right now.');
+	if (list.length === 1 && !game.user.isGM) return openShop(list[0]);
 	const D = foundry.applications.api.DialogV2;
+	const buttons = list.map((a, i) => ({ action: a.id, label: esc(a.name), default: i === 0 }));
+	// the GM can roll a new shop from here
+	if (game.user.isGM) buttons.push({ action: '__random', label: 'New random shop', icon: 'fa-solid fa-dice', default: !list.length });
 	const id = await D.wait({
 		window: { title: 'Shops', icon: 'fa-solid fa-store' },
-		content: `<p>Where to?</p>`,
-		buttons: list.map((a, i) => ({ action: a.id, label: esc(a.name), default: i === 0 })),
+		content: list.length ? '<p>Where to?</p>' : '<p>No merchants yet. Roll a random shop, or make a Stash actor and tick Merchant on its sheet.</p>',
+		buttons,
 		rejectClose: false,
 		classes: ['fush-dialog'],
 	});
+	if (id === '__random') {
+		const made = await randomShopDialog();
+		if (made) openShop(made);
+		return;
+	}
 	const m = id ? game.actors.get(id) : null;
 	if (m) openShop(m);
 }
@@ -30,7 +39,7 @@ Hooks.once('init', () => {
 	reg('rarePerLevel', { name: 'Rare item price per level', hint: 'Restocking offers rare items costing up to 300 + level × this. 60 gives 600 zenit at level 5, 1500 at level 20.', scope: 'world', type: Number, range: { min: 20, max: 200, step: 10 }, default: 60 });
 	reg('sounds', { name: 'Shop sounds', hint: 'Menu sounds in the shop (needs Fabula Ultima Battle UI, which has the sounds).', scope: 'client', type: Boolean, default: true });
 
-	game.modules.get(MODULE_ID).api = { openShop, pickShop, restock, setup: (m) => new ShopSetup(m).render({ force: true }), openMerchants };
+	game.modules.get(MODULE_ID).api = { openShop, pickShop, restock, randomShop: createRandomShop, randomShopDialog, rollShop, setup: (m) => new ShopSetup(m).render({ force: true }), openMerchants };
 });
 
 Hooks.once('ready', () => {
